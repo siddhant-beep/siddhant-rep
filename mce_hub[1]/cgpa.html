@@ -28,9 +28,9 @@
                 <div id="extra-subjects"></div>
 
                 <button type="button" class="add-subject">Add Another Subject</button>
-                <button type="button" class="calculate-btn">Calculate CGPA</button>
+                <button type="submit" class="calculate-btn">Calculate CGPA</button>
             </form>
-            <div id="result" class="result"></div>
+            <div id="result" aria-live="polite" class="result"></div>
         </div>
     </main>
 
@@ -40,12 +40,13 @@
 
     <script>
         const addSubjectButton = document.querySelector('.add-subject');
-        const calculateButton = document.querySelector('.calculate-btn');
+        const form = document.getElementById('cgpaForm');
         const extraSubjectsDiv = document.getElementById('extra-subjects');
         const resultDiv = document.getElementById('result');
         let subjectCount = 1;
 
         addSubjectButton.addEventListener('click', () => {
+            resultDiv.textContent = '';
             subjectCount++;
             const subjectHTML = `
                 <div class="input-group">
@@ -59,24 +60,24 @@
             extraSubjectsDiv.insertAdjacentHTML('beforeend', subjectHTML);
         });
 
-        calculateButton.addEventListener('click', () => {
+        form.addEventListener('input', () => {
+            resultDiv.textContent = '';
+        });
+
+        form.addEventListener('submit', event => {
+            event.preventDefault();
             let totalPoints = 0;
             let totalCredits = 0;
 
             for (let i = 1; i <= subjectCount; i++) {
-                const grade = parseFloat(document.getElementById(`grade${i}`).value) || 0;
-                const credit = parseFloat(document.getElementById(`credit${i}`).value) || 0;
-
-                if (grade < 0 || grade > 10) {
-                    alert(`Grade for Subject ${i} must be between 0 and 10.`);
-                    return;
-                }
+                const grade = document.getElementById(`grade${i}`).valueAsNumber;
+                const credit = document.getElementById(`credit${i}`).valueAsNumber;
                 totalPoints += grade * credit;
                 totalCredits += credit;
             }
 
-            const cgpa = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : 0;
-            resultDiv.innerHTML = `<h3>Your VTU CGPA: ${cgpa}</h3>`;
+            const cgpa = (totalPoints / totalCredits).toFixed(2);
+            resultDiv.textContent = `Estimated CGPA: ${cgpa} · ${totalCredits} credits`;
         });
     </script>
 </body>
